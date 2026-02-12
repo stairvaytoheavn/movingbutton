@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Moving Button</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main>
+    <section id="hero">
+      <div class="hero-content">
+        <img src="assets/images/hero-image.png" alt="Call button" class="hero-image">
+        <h1>try to call me if you can</h1>
+        <p class="tagline">if you can, you deserve it</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const heroImage = document.querySelector('.hero-image');
+    let x = 0, y = 0;
+    let vx = 0.5, vy = 0.3;
+    let mouseX = -1000, mouseY = -1000;
+    const avoidDistance = 300;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+    });
+
+    function animate() {
+      const rect = heroImage.getBoundingClientRect();
+      const imgCenterX = rect.left + rect.width / 2;
+      const imgCenterY = rect.top + rect.height / 2;
+
+      const padding = 20;
+      const maxX = window.innerWidth - rect.width - (rect.left - x) - padding;
+      const minX = -(rect.left - x) + padding;
+      const maxY = window.innerHeight - rect.height - (rect.top - y) - padding;
+      const minY = -(rect.top - y) + padding;
+
+      const dx = imgCenterX - mouseX;
+      const dy = imgCenterY - mouseY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance < avoidDistance) {
+        const angle = Math.atan2(dy, dx);
+        const urgency = distance < 100 ? 8 : 2;
+        const force = ((avoidDistance - distance) / avoidDistance) * urgency;
+        vx += Math.cos(angle) * force;
+        vy += Math.sin(angle) * force;
+
+        if ((x >= maxX - 10 || x <= minX + 10) && (y >= maxY - 10 || y <= minY + 10)) {
+          x = mouseX < window.innerWidth / 2 ? maxX - 100 : minX + 100;
+          y = mouseY < window.innerHeight / 2 ? maxY - 100 : minY + 100;
+        }
+      }
+
+      vx *= 0.96;
+      vy *= 0.96;
+
+      if (Math.abs(vx) < 0.3) vx += (Math.random() - 0.5) * 0.1;
+      if (Math.abs(vy) < 0.3) vy += (Math.random() - 0.5) * 0.1;
+
+      x += vx;
+      y += vy;
+
+      if (x >= maxX || x <= minX) {
+        x = x >= maxX ? maxX : minX;
+        vx *= -1;
+      }
+      if (y >= maxY || y <= minY) {
+        y = y >= maxY ? maxY : minY;
+        vy *= -1;
+      }
+
+      heroImage.style.transform = `translate(${x}px, ${y}px)`;
+      requestAnimationFrame(animate);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
